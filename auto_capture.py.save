@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+import subprocess
+import time
+import os
+from datetime import datetime
+
+# CHANGE THIS TO YOUR INTERFACE (use: tshark -D)
+INTERFACE = "eth0"
+
+# Optional filter - capture only TCP packets
+CAPTURE_FILTER = "tcp"
+
+# Duration of capture in seconds
+DURATION = 30
+
+OUT_DIR = "/tmp"
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+OUT_FILE = os.path.join(OUT_DIR, f"capture_{timestamp}.pcap")
+
+def main():
+    cmd = [
+        "tshark",
+        "-i", INTERFACE,
+        "-w", OUT_FILE
+    ]
+
+    if CAPTURE_FILTER:
+        cmd += ["-f", CAPTURE_FILTER]
+
+    print(f"Starting capture on {INTERFACE} for {DURATION} seconds…")
+
+    proc = subprocess.Popen(cmd)
+
+    try:
+        time.sleep(DURATION)
+    finally:
+        proc.terminate()
+        print("Capture stopped.")
+        print(f"File saved: {OUT_FILE}")
+
+if __name__ == "__main__":
+    main()
